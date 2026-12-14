@@ -116,7 +116,9 @@
   const EQUATOR = (() => { const r = []; for (let lon = 26; lon <= 39; lon += .25) r.push([lon, 0]); return to3(r); })();
   const placeAt = n => geo.places.find(p => p.n === n);
   const TOWNS = ['Kampala', 'Entebbe', 'Gulu', 'Lira', 'Mbale', 'Arua', 'Mbarara', 'Fort Portal', 'Masaka', 'Soroti', 'Kabale', 'Hoima'].map(placeAt).filter(Boolean);
-  const TOWNS_SMALL = ['Kampala', 'Entebbe', 'Masaka', 'Mbale', 'Lira'];
+  const TOWNS_SMALL = ['Kampala'];
+  const TOWNS_CALM = [];            // phones, in the hero: just the pin
+  const SHOW_CONTEXT = false;        // towns, peaks and neighbours: off, so the stops carry the map
   const LEFT_TOWNS = ['Entebbe', 'Masaka', 'Arua', 'Fort Portal', 'Mbale'];
   const COUNTRIES = [['Kenya', 36.4, 1.9], ['Tanzania', 34.2, -3.4], ['South Sudan', 31.4, 5.15], ['DR Congo', 28.3, 1.5], ['Rwanda', 29.95, -2.05]];
   const WATER = [['Lake Victoria', 33.05, -1.3, 1], ['Lake Albert', 30.05, 1.55, 0]];
@@ -166,7 +168,7 @@
   /* ---------- layout ---------- */
   const L = { wide: true, R0: 400, cx: 0, cy: 0, homeLam: U[0], homePhi: U[1], M: [0, 0], Rf: 1000, cb: 0, copyR: 0, bar: [0, 0, 0, 0], ux: 0, uy: 0 };
   const rel2 = el => { const h = hero.getBoundingClientRect(), r = el.getBoundingClientRect(); return [r.left - h.left, r.top - h.top, r.right - h.left, r.bottom - h.top]; };
-  const measureBar = () => { L.bar = rel2(bar); STOPS.forEach(s => { s.bw = s.btn ? s.btn.offsetWidth : 30; }); };
+  const measureBar = () => { L.bar = rel2(bar); STOPS.forEach(s => { s.bw = s.btn ? 26 + 7 + (s.btn.querySelector('.nm') || { scrollWidth: 0 }).scrollWidth + 11 : 30; }); };
   const layout = s => {
     const w = s.w, h = s.h, wide = w > 820;
     const hr = hero.getBoundingClientRect(), cta = hero.querySelector('.hero-cta').getBoundingClientRect();
@@ -176,7 +178,7 @@
     let rect;
     if (wide) {
       L.R0 = Math.min(h * .6, w * .4); L.cx = w * .71; L.cy = h * .54; L.homeLam = U[0]; L.homePhi = U[1];
-      const rx = Math.max(w * .5, L.copyR + 10); rect = { x: rx, y: h * .1, w: w * .96 - rx, h: h * .8 };
+      const rx = Math.max(w * .53, L.copyR + 70); rect = { x: rx, y: h * .17, w: w * .93 - rx, h: h * .68 };
       L.ux = L.cx; L.uy = L.cy;
     } else {
       // phones: the whole globe sits in the band under the copy, so the visitor's own city and the full journey are in view
@@ -184,11 +186,11 @@
       L.R0 = clamp(Math.min(w * .46, (band - 36) / 2), 70, 320);
       L.cx = w * .5; L.cy = L.cb + 18 + Math.max(L.R0, (band - 36) / 2); L.homeLam = U[0]; L.homePhi = U[1];
       L.ux = L.cx; L.uy = L.cy;
-      const top = EX ? L.cb : Math.max(L.cb + 4, h * .45);
-      rect = { x: 0, y: top, w, h: Math.max(140, h - top - (EX ? 150 : 40)) };
+      const top = EX ? L.cb : Math.max(L.cb + 44, h * .45);
+      rect = EX ? { x: 0, y: top, w, h: Math.max(140, h - top - 150) } : { x: 28, y: top, w: w - 56, h: Math.max(140, h - top - 84) };
     }
     // phones get a closer survey around Kampala, Jinja and the lake; desktop frames all of Uganda
-    const vf = wide ? Kit.fit(geo.UG_BOX, rect) : Kit.fit([31.6, -1.9, 35.0, 2.2], rect, 'cover');
+    const vf = wide || !EX ? Kit.fit(geo.UG_BOX, rect) : Kit.fit([31.6, -1.9, 35.0, 2.2], rect, 'cover');
     L.M = [vf.x(U[0]), vf.y(U[1])]; L.Rf = vf.k * R2D;
     measureBar();
     pan.x = pan.tx = pan.y = pan.ty = 0;
@@ -412,8 +414,8 @@
     const af = affine(c), r = rel[th];
     if (c.flat > .005) {
       ctx.globalAlpha = c.flat; ctx.fillStyle = P2.flat; ctx.fillRect(0, 0, s.w, s.h);
-      if (r) { ctx.setTransform(af.a * s.dpr, af.b * s.dpr, af.c * s.dpr, af.d * s.dpr, af.e * s.dpr, af.f * s.dpr); const b = geo.bb; ctx.drawImage(r.soft, b[0], -b[3], b[2] - b[0], b[3] - b[1]); ctx.setTransform(s.dpr, 0, 0, s.dpr, 0, 0); }
-      ctx.globalAlpha = c.flat * .9; ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.beginPath(); for (const n of NEIGH) linePath(ctx, n, c, true); ctx.stroke();
+      if (r) { ctx.setTransform(af.a * s.dpr, af.b * s.dpr, af.c * s.dpr, af.d * s.dpr, af.e * s.dpr, af.f * s.dpr); const b = geo.bb; ctx.globalAlpha = c.flat * .55; ctx.drawImage(r.soft, b[0], -b[3], b[2] - b[0], b[3] - b[1]); ctx.setTransform(s.dpr, 0, 0, s.dpr, 0, 0); }
+      ctx.globalAlpha = c.flat * .6; ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.beginPath(); for (const n of NEIGH) linePath(ctx, n, c, true); ctx.stroke();
       ctx.globalAlpha = 1;
     }
     // Uganda: real terrain clipped to its border, a warm wash, and the Sipi outline
@@ -498,22 +500,22 @@
     if (c.flat > .02) {
       const a = smooth(.65, 1, zp); ctx.globalAlpha = a;
       const halo = rgba(P2.halo, .8);
-      for (const [n, lo, la] of COUNTRIES) { const p = P(c, lo, la); if (p[2] > 0 && p[0] > (L.wide ? L.copyR + 30 : 8) && p[0] < s.w - 8) label(ctx, n, p[0], p[1], `500 ${L.wide ? 13 : 11}px ${FONT.body}`, C.small, halo, 'center', 3); }
+      if (SHOW_CONTEXT) for (const [n, lo, la] of COUNTRIES) { const p = P(c, lo, la); if (p[2] > 0 && p[0] > (L.wide ? L.copyR + 30 : 8) && p[0] < s.w - 8) label(ctx, n, p[0], p[1], `500 ${L.wide ? 13 : 11}px ${FONT.body}`, C.small, halo, 'center', 3); }
       for (const [n, lo, la, big] of WATER) {
-        if (!L.wide && !big) continue;
+        if (!big && !SHOW_CONTEXT) continue;
         const p = P(c, lo, la);
         if (big && L.wide) ctx.globalAlpha = a * (1 - LA);
         label(ctx, n, p[0], p[1], `italic 400 ${big ? (L.wide ? 18 : 13) : 12}px ${FONT.display}`, big ? (th === 'dark' ? '#16323A' : '#FFFFFF') : (th === 'dark' ? '#9CCAD5' : C.deep), big ? null : halo, 'center', 3);
         ctx.globalAlpha = a;
       }
-      for (const [n, lo, la] of PEAKS) {
+      if (SHOW_CONTEXT) for (const [n, lo, la] of PEAKS) {
         const p = P(c, lo, la), f = `italic 500 ${L.wide ? 12.5 : 11.5}px ${FONT.body}`; ctx.font = f; const tw = ctx.measureText(n).width;
         if (p[0] - 6 < (L.wide ? L.copyR + 24 : 6) || p[0] + 9 + tw > s.w - 8 || p[1] < (L.wide ? 70 : L.cb + 20) || p[1] > s.h - 10) continue;
         ctx.fillStyle = th === 'dark' ? '#C9C3B6' : '#5D5A52'; tri(ctx, p[0], p[1] - 1, 4.6); ctx.fill();
         label(ctx, n, p[0] + 8, p[1] + 3.5, f, C.body, halo, 'left', 3);
       }
       for (const tw of TOWNS) {
-        if (!L.wide && !TOWNS_SMALL.includes(tw.n)) continue;
+        if (!(L.wide ? SHOW_CONTEXT : (EX ? TOWNS_SMALL : TOWNS_CALM).includes(tw.n))) continue;
         const p = P(c, tw.lon, tw.lat); if (p[2] <= 0 || (L.wide && p[0] < L.copyR + 20)) continue;
         const left = LEFT_TOWNS.includes(tw.n);
         if (L.wide && left && p[0] - 90 < L.copyR) continue;
@@ -526,8 +528,8 @@
         ctx.globalAlpha = a;
       }
       // equator name on phones (the marker there shows only its number)
-      if (!L.wide) { const p = P(c, 34.9, 0); if (p[1] > L.cb + 20 && p[1] < s.h - 70) label(ctx, 'Equator', Math.min(s.w - 10, p[0]), p[1] - 6, `italic 500 11.5px ${FONT.body}`, C.body, halo, 'right', 3); }
-      const ug = L.wide ? P(c, 33.35, 3.3) : P(c, 32.2, 1.55);
+      if (!L.wide && EX) { const p = P(c, 34.9, 0); if (p[1] > L.cb + 20 && p[1] < s.h - 70) label(ctx, 'Equator', Math.min(s.w - 10, p[0]), p[1] - 6, `italic 500 11.5px ${FONT.body}`, C.body, halo, 'right', 3); }
+      const ug = L.wide || !EX ? P(c, 33.35, 3.3) : P(c, 34.0, 1.75);
       if (L.wide || ug[1] > L.cb + 40) ctx.globalAlpha = a * .9; else ctx.globalAlpha = 0;
       label(ctx, 'Uganda', ug[0], ug[1], `700 ${L.wide ? 30 : 20}px ${FONT.display}`, C.ink, halo, 'center', 4);
       ctx.globalAlpha = 1;
@@ -551,6 +553,8 @@
       ctx.globalAlpha = va;
       ctx.fillStyle = P2.halo; ctx.beginPath(); ctx.arc(pin[0], pin[1], 7, 0, TAU); ctx.fill();
       ctx.fillStyle = C.sipi; ctx.beginPath(); ctx.arc(pin[0], pin[1], 5, 0, TAU); ctx.fill();
+      // phones, in the hero: the pin names itself, since the numbered stops wait in the full-screen map
+      if (!L.wide && !EX && c.flat > .5) { ctx.globalAlpha = va * smooth(.85, 1, zp); label(ctx, 'Wanyange', pin[0] + 13, pin[1] + 4.5, `600 13px ${FONT.body}`, C.ink, rgba(P2.halo, .85), 'left', 3); }
       ctx.globalAlpha = 1;
       const dirG = L.wide ? [.72, -.72] : [.84, -.42];
       const zf = 1 - smooth(.04, .3, zp);
@@ -614,12 +618,12 @@
     // phones: the hero stays calm. Cards live in the full-screen map, which a tap on a marker opens.
     if (!L.wide && !EX) { if (how === 'user') enterExplore(sp); return; }
     card.setAttribute('aria-live', how === 'user' ? 'polite' : 'off');
-    if (active !== sp) { if (active) active.btn.setAttribute('aria-expanded', 'false'); active = sp; sp.btn.setAttribute('aria-expanded', 'true'); fillCard(sp); }
+    if (active !== sp) { if (active) { active.btn.setAttribute('aria-expanded', 'false'); active.el.classList.remove('act'); } active = sp; sp.btn.setAttribute('aria-expanded', 'true'); sp.el.classList.add('act'); fillCard(sp); }
     if (!cardOpen) { cardOpen = true; card.classList.add('on'); }
     shownAt = now(); cardDirty = true; st && st.poke();
   };
   const closeCard = () => {
-    if (active) active.btn.setAttribute('aria-expanded', 'false');
+    if (active) { active.btn.setAttribute('aria-expanded', 'false'); active.el.classList.remove('act'); }
     cardOpen = false; card.classList.remove('on'); active = null; cardDirty = true; st && st.poke();
   };
   cX.addEventListener('click', () => { pause(9); const was = active; closeCard(); if (was && was.vis) was.btn.focus({ preventScroll: true }); });
@@ -665,10 +669,10 @@
     for (const sp of STOPS) {
       const ll = (!L.wide && sp.atN) || sp.at, off = (L.wide ? sp.dw : sp.dn) || [0, 0];
       const p = P(c, ll[0], ll[1]), x = p[0] + off[0], y = p[1] + off[1];
-      const bw = L.wide ? sp.bw : 28, hh = L.wide ? 13 : 14;
+      const bw = L.wide ? (sp === active ? sp.bw : 26) : 28, hh = L.wide ? 13 : 14;
       const left = sp.flip ? x - bw + hh : x - hh, rect = [left, y - hh, left + bw, y + hh];
       let vis = p[2] > 0;
-      if (!L.wide && sp.skipN) vis = false;
+      if (!L.wide && (sp.skipN || !EX)) vis = false;
       if (L.wide) { if (rect[0] < L.copyR + 18 || rect[2] > s.w - 12 || rect[1] < 74 || rect[3] > s.h - 12 || overlap(rect, [L.bar[0] - 8, L.bar[1] - 8, L.bar[2] + 8, L.bar[3] + 8]) > 0) vis = false; }
       else {
         if (rect[1] < L.cb + (sp === active ? 2 : 14) || rect[0] < 6 || rect[2] > s.w - 6 || rect[3] > L.bar[1] - 8) vis = false;
@@ -743,8 +747,8 @@
 
   /* ---------- phones: full-screen explore mode ---------- */
   const root = document.documentElement;
-  const exBtn = document.createElement('button'); exBtn.type = 'button'; exBtn.className = 'jr-btn jr-explore-btn'; exBtn.setAttribute('aria-label', 'Explore the map full screen');
-  exBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3h4v4M7 15H3v-4M15 3l-5 5M3 15l5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Explore</span>';
+  const exBtn = document.createElement('button'); exBtn.type = 'button'; exBtn.className = 'jr-btn jr-explore-btn';
+  exBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3h4v4M7 15H3v-4M15 3l-5 5M3 15l5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Explore ' + SEQ_N.length + ' places</span>';
   bar.insertBefore(exBtn, btn);
   const doneBtn = document.createElement('button'); doneBtn.type = 'button'; doneBtn.className = 'jr-btn jr-done'; doneBtn.innerHTML = '<span>Done</span>';
   hero.appendChild(doneBtn);
@@ -824,7 +828,7 @@
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
 
   /* ---------- zoom toggle + replay ---------- */
-  function setZoomUI(to) { btn.setAttribute('aria-pressed', to ? 'true' : 'false'); btnLabel.textContent = to ? 'Back to the globe' : 'Zoom to Uganda'; measureBar(); cardDirty = true; }
+  function setZoomUI(to) { hero.classList.toggle('jr-map', !!to); btn.setAttribute('aria-pressed', to ? 'true' : 'false'); btnLabel.textContent = to ? 'Back to the globe' : 'Zoom to Uganda'; measureBar(); cardDirty = true; }
   function startZoom(to, dur) {
     zoomTo = to; zAnim = { t0: now(), from: zp, dur: dur || 2100 * Math.max(.35, Math.abs(to - zp)) };
     setZoomUI(to);

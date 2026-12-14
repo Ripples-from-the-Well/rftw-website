@@ -138,3 +138,31 @@ html.jr-lock,html.jr-lock body{overflow:hidden}
   .lc-nav button{display:grid;place-items:center;width:40px;height:36px;border:0;border-radius:8px;background:none;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
   .lc-nav button:focus-visible{outline:2px solid var(--sipi);outline-offset:0}
 }
+/* breathing room (Dec 2026): a long, eased fade from the copy into the map, and once the map is open a soft vignette on every edge */
+.globe-hero .hero-visual::after{background:linear-gradient(90deg,rgba(var(--scrim),.97) 0,rgba(var(--scrim),.93) calc(var(--cr,40%) - 140px),rgba(var(--scrim),.8) calc(var(--cr,40%) - 30px),rgba(var(--scrim),.58) calc(var(--cr,40%) + 60px),rgba(var(--scrim),.34) calc(var(--cr,40%) + 150px),rgba(var(--scrim),.14) calc(var(--cr,40%) + 240px),rgba(var(--scrim),.04) calc(var(--cr,40%) + 320px),rgba(var(--scrim),0) calc(var(--cr,40%) + 400px))}
+.globe-hero .hero-visual::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity 1.2s var(--calm);
+  background:linear-gradient(180deg,rgba(var(--scrim),.85) 0,rgba(var(--scrim),.35) 9%,rgba(var(--scrim),0) 20%,rgba(var(--scrim),0) 80%,rgba(var(--scrim),.4) 92%,rgba(var(--scrim),.9) 100%),
+             linear-gradient(270deg,rgba(var(--scrim),.7) 0,rgba(var(--scrim),.25) 6%,rgba(var(--scrim),0) 14%)}
+.globe-hero.jr-map .hero-visual::before{opacity:1}
+.globe-hero .hero-visual::after{z-index:1}
+/* desktop stops: just the number until a stop is active or hovered */
+@media (min-width:821px){
+  .lm .nm{display:inline-block;max-width:0;overflow:hidden;opacity:0;transition:max-width .35s var(--calm),opacity .25s var(--calm)}
+  .lm button{padding:0;gap:0;transition:background-color .25s,border-color .25s,box-shadow .25s,color .25s,padding .35s var(--calm),gap .35s var(--calm)}
+  .lm.flip button{padding:0}
+  .lm.act .nm,.lm button:hover .nm,.lm button:focus-visible .nm{max-width:180px;opacity:1}
+  .lm.act button,.lm button:hover,.lm button:focus-visible{padding:0 11px 0 0;gap:7px}
+  .lm.flip.act button,.lm.flip button:hover,.lm.flip button:focus-visible{padding:0 0 0 11px}
+}
+/* phones: the copy sits on a plain background and the map gets its own band below it */
+@media (max-width:820px){
+  .globe-hero .hero-body{padding-bottom:clamp(280px,40vh,380px);padding-bottom:clamp(280px,40svh,380px)}
+  .globe-hero .hero-visual::after{background:linear-gradient(180deg,rgba(var(--scrim),1) 0,rgba(var(--scrim),1) calc(var(--cb,60%) + 6px),rgba(var(--scrim),.6) calc(var(--cb,60%) + 34px),rgba(var(--scrim),0) calc(var(--cb,60%) + 80px))}
+  .globe-hero .hero-visual::before{background:linear-gradient(180deg,rgba(var(--scrim),0) 72%,rgba(var(--scrim),.55) 88%,rgba(var(--scrim),.92) 100%),linear-gradient(90deg,rgba(var(--scrim),.6) 0,rgba(var(--scrim),0) 10%,rgba(var(--scrim),0) 90%,rgba(var(--scrim),.6) 100%)}
+  .journey-hero:not(.jr-explore) .jr-explore-btn{width:auto;padding:0 16px 0 13px;order:-1;margin-right:auto}
+  .journey-hero:not(.jr-explore) .jr-explore-btn span{position:static;width:auto;height:auto;overflow:visible;clip:auto}
+  .journey-hero:not(.jr-explore) .globe-toggle{width:42px;padding:0;justify-content:center}
+  .journey-hero:not(.jr-explore) .globe-toggle span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .jr-from{display:none!important}
+  .jr-explore .jr-explore-btn{display:none}
+}
