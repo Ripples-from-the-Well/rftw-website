@@ -97,9 +97,9 @@ col=vec4(k>2.5?vec3(.93,.97,.98):k>.5?vec3(.50,.76,.83):vec3(.22,.50,.58),(k>2.5
     L.x = base.x; L.y = base.y;
     return a > 3.3 && Math.abs(view.k / goal.k - 1) < .0008 && Math.abs(view.lon - goal.lon) + Math.abs(view.lat - goal.lat) < .0008;
   };
-  let clean = 0;
+  let clean = 0, lost = false;
   /* draws only while something moves, and never when the hero is off screen */
-  const loop = n => { raf = 0; const dt = Math.min(.05, (n - last) / 1000 || 0); last = n; t += dt; if (narrow && !go && t > .9) { t = .9; frame(0); return; } if (!(map || t < LAND + 1.2 || t > LAND + 6)) t = Math.min(t, LAND + 1.2 + 1e-3); if (!frame(dt) && seen) raf = requestAnimationFrame(loop); };
+  const loop = n => { raf = 0; const dt = Math.min(.05, (n - last) / 1000 || 0); last = n; t += dt; if (narrow && !go && t > .9) { t = .9; frame(0); return; } if (!(map || lost || t < LAND + 1.2 || t > LAND + 6)) t = Math.min(t, LAND + 1.2 + 1e-3); if (!frame(dt) && seen) raf = requestAnimationFrame(loop); };
   const wake = () => { if (reduced.matches) { t = LAND + 9; frame(1); frame(1); return; } if (!raf && seen) { last = performance.now(); raf = requestAnimationFrame(loop); } };
 
   /* ---------- four places, one at a time ---------- */
@@ -110,7 +110,7 @@ col=vec4(k>2.5?vec3(.93,.97,.98):k>.5?vec3(.50,.76,.83):vec3(.22,.50,.58),(k>2.5
   say.setAttribute('aria-live', 'polite'); back.onclick = () => pick(-1); bar.append(arrow(-1), say, arrow(1)); ui.append(...names, back, bar);
   ui.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); step(d); } if (e.key === 'Escape') pick(-1); };
 
-  const im = new Image(); im.onload = () => { map = im; if (reduced.matches || t > LAND + 1) wake(); }; im.src = BASE + 'map.webp';
+  const im = new Image(); im.onerror = () => { lost = true; wake(); }; /* no picture: keep the survey lines as the map */ im.onload = () => { map = im; if (reduced.matches || t > LAND + 1) wake(); }; im.src = BASE + 'map.webp';
   layout(); start(); goal = home(); Object.assign(view, goal); pick(-1);
   new ResizeObserver(() => { if (hero.clientWidth === W && hero.clientHeight === H) return; layout(); clean = 0; const p = PLACES[cur], h = home(); goal = p ? { ...goal, k: h.k * 2.25 } : h; if (t > LAND + 1.75) Object.assign(view, goal); frame(0); wake(); }).observe(hero);
   new IntersectionObserver(e => { seen = e[0].isIntersecting; if (seen) wake(); }).observe(hero);
