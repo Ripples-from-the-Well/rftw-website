@@ -1,0 +1,19 @@
+/* Survey globe hero. Heading, text and buttons are real Webflow elements and keep the site's own classes.
+   These first lines size the section before any script runs, so nothing jumps. The navbar is 4.5rem, 4rem on small screens. */
+#hero{height:max(600px,min(100vh - 4.5rem,56.25vw));height:max(600px,min(100svh - 4.5rem,56.25vw));display:flex;align-items:center}
+#hero .hero-journey_body{position:relative;z-index:1;width:100%;padding:0;pointer-events:none}
+#hero .hero-journey_copy{max-width:min(620px,43vw);text-shadow:0 0 10px #1D2022}#hero .hero-journey_cta{text-shadow:none;pointer-events:auto}
+#hero{position:relative;overflow:hidden;overflow:clip;background:#1D2022;color:#F7F7F7}#hero>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#hero-map{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}#hero-map.on{opacity:1;visibility:visible}
+#hero-map button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;pointer-events:auto}#hero-map :focus-visible{outline:2px solid #FC7A1E;outline-offset:3px}.hm-name,.hm-say a{border-radius:6px}
+.hm-name{position:absolute!important;left:0;top:0;min-width:44px;height:44px;padding:0 12px!important;display:flex;align-items:center;font-weight:600!important;font-size:17px!important;white-space:nowrap;text-shadow:0 0 5px #1D2022,0 1px 10px #1D2022;transition:opacity .3s}.hm-name.hm-it{font-family:Asul,serif!important;font-size:20px!important}.hm-name:hover,.hm-name[aria-pressed=true]{text-decoration:underline #FC7A1E 3px;text-underline-offset:5px}
+.hm-mark{position:absolute;left:50%;width:1px;height:1px}
+.hm-back{position:absolute;left:min(calc(var(--x) + 150px),calc(100% - 160px));top:28px;white-space:nowrap;height:44px;padding:0 18px!important;border:1px solid #6d7a80!important;border-radius:22px;background:#1D2022cc!important;font-weight:600!important;font-size:15px!important}.hm-back[hidden]{display:none}
+.hm-bar{position:absolute;left:var(--x);bottom:30px;transform:translateX(-50%);width:min(640px,calc((100% - var(--x))*2 - 32px),calc(100% - 24px));display:flex;justify-content:space-between;align-items:center;gap:12px}
+.hm-arrow{flex:none;width:52px;height:52px;border-radius:50%;border:1px solid #6d7a80!important;display:grid;place-items:center;background:#1D2022cc!important}.hm-arrow:hover,.hm-back:hover{border-color:#F7F7F7!important}.hm-arrow svg{width:20px;height:20px}
+.hm-say{height:108px;max-width:440px;text-align:center}.hm-say h2{font:700 25px/1.15 Asul,serif;margin:0 0 6px}.hm-say p{font-size:16px;line-height:1.5;margin:0;color:#DDE3E5;text-wrap:balance}.hm-say a{color:#8CC6D3;font-weight:600;font-size:16px;text-decoration:none;display:inline-block;padding:3px 0;pointer-events:auto}.hm-say a:hover{text-decoration:underline}
+@media(max-width:991px){.hm-back{left:auto;right:16px;top:auto;bottom:158px}.hm-bar{bottom:16px}.hm-say{height:124px}.hm-say p{font-size:15.5px}}
+@media(prefers-reduced-motion:reduce){#hero-map,.hm-name{transition:none}}
+@media(max-width:991px){#hero{height:auto;display:block;padding-bottom:590px}#hero .hero-journey_body{padding-top:28px}#hero .hero-journey_copy{max-width:36rem}}
+/* between 992 and 1199 the navbar can wrap onto two lines: keep the heading clear of it */
+@media(min-width:992px) and (max-width:1199px){#hero{height:max(660px,min(100vh - 4.5rem,56.25vw));padding-top:5rem}.hm-back{top:auto;bottom:158px}}
