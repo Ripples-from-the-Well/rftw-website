@@ -55,7 +55,7 @@ col=vec4(k>2.5?vec3(.93,.97,.98):k>.5?vec3(.50,.76,.83):vec3(.22,.50,.58),(k>2.5
   let W, H, dpr, narrow, L, go = false; const mark = el('i', 'hm-mark'); ui.append(mark); /* on phones the globe waits, still, until its middle is on screen */
   const cam = {}, view = {}; let goal = {};
   const layout = () => { W = hero.clientWidth; H = hero.clientHeight; dpr = Math.min(2, devicePixelRatio || 1); narrow = innerWidth < 992; for (const c of [cg, c2]) { c.width = W * dpr; c.height = H * dpr; } if (gl) gl.viewport(0, 0, W * dpr, H * dpr);
-    const top = narrow ? copy.getBoundingClientRect().bottom - hero.getBoundingClientRect().top : 0, room = H - top; L = narrow ? { gx: W / 2, gy: top + room * .42, R: Math.min(W * .44, room * .36), x: W / 2, y: top + (room - 150) * .5, k: Math.min(W * .155, (room - 160) * .165), top } : { gx: W * .745, gy: H * .53, R: Math.min(H * .45, W * .29), x: W * .735, y: H * .435, k: Math.min(H * .115, W * .062), top: 0 };
+    const top = narrow ? copy.getBoundingClientRect().bottom - hero.getBoundingClientRect().top : 0, room = H - top, kn = Math.min(W * .164, (room - 160) * .165); L = narrow ? { gx: W / 2, gy: top + room * .42, R: Math.min(W * .44, room * .36), x: W / 2, y: top + (room - 150) * .5 + Math.min(34, Math.max(0, room * .5 - 106 - kn * 4.25)), k: kn, top } : { gx: W * .745, gy: H * .53, R: Math.min(H * .45, W * .29), x: W * .735, y: H * .435, k: Math.min(H * .115, W * .062), top: 0 };
     ui.style.setProperty('--x', L.x + 'px'); mark.style.top = L.gy + 'px'; };
   const home = () => ({ lon: 32.3, lat: 1.35, k: L.k });
   const X = lo => L.x + (lo - view.lon) * view.k, Y = la => L.y - (la - view.lat) * view.k;

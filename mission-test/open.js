@@ -31,11 +31,13 @@ const H=window.H={hero,op,stage,bg,ov,lerp,clamp,sm,io,out,AR,BK,BOX,BASE,i:0,p:
 let D,cut=0,anim=null,raf=0,last=0,vis=true,built=false,landed=false;
 /* same numbers as hero.js, so the picture doesn't move when this takes over */
 const measure=()=>{const W=hero.clientWidth,Hh=hero.clientHeight;H.narrow=innerWidth<992;const top=H.narrow?Math.round(copy.getBoundingClientRect().bottom-hero.getBoundingClientRect().top):0,room=Hh-top;op.style.top=top+'px';H.w=W;H.h=room;H.top=top;
- H.L=H.narrow?{x:W/2,y:(room-150)*.5,k:Math.min(W*.155,(room-160)*.165)}:{x:W*.735,y:Hh*.435,k:Math.min(Hh*.115,W*.062)};
+ const kn=Math.min(W*.164,(room-160)*.165);H.L=H.narrow?{x:W/2,y:(room-150)*.5+clamp(room*.5-106-kn*4.25,0,34),k:kn}:{x:W*.735,y:Hh*.435,k:Math.min(Hh*.115,W*.062)};
  const k=H.L.k;H.M={x:H.X(BOX[0]),y:H.Y(BOX[3]),w:(BOX[2]-BOX[0])*k,h:(BOX[3]-BOX[1])*k};
  /* where the picture goes once the words are on */
  H.P=H.narrow?{x:0,y:0,w:W,h:room-232}:{x:W*.46,y:0,w:W*.54,h:room};
- op.classList.toggle('narrow',H.narrow);op.classList.toggle('short',H.narrow&&room<640);op.style.setProperty('--x',H.L.x+'px')};
+ op.classList.toggle('narrow',H.narrow);op.classList.toggle('short',H.narrow&&room<640);op.style.setProperty('--x',H.L.x+'px');
+ /* phones and tablets: the line and its buttons start right where the map has faded out, without leaving a hole under them */
+ st.style.bottom=H.narrow?Math.round(clamp(room-Math.min(H.M.y+H.M.h-27,room-185)-14-st.offsetHeight,18,84))+'px':''};
 const fade=(c,x0,y0,x1,y1,r)=>{const g=c.createLinearGradient(x0,y0,x1,y1);[1,.82,.28,0].forEach((q,i)=>g.addColorStop([0,.3,.65,1][i],`rgba(29,32,34,${q})`));c.fillStyle=g;c.fillRect(...r)};
 const paint=()=>{const d=Math.min(2,devicePixelRatio||1),M=H.M,W=H.w,h=H.h;for(const c of[bg,ov]){c.width=W*d;c.height=h*d}let c=bg.getContext('2d');c.scale(d,d);c.fillStyle=INK;c.fillRect(0,0,W,h);if(H.map){c.imageSmoothingQuality='high';c.drawImage(H.map,M.x,M.y,M.w,M.h)}
  c=ov.getContext('2d');c.scale(d,d);c.globalAlpha=.4;c.strokeStyle=MIST;c.lineWidth=1.4;c.lineCap='round';c.setLineDash([2,6]);c.beginPath();c.moveTo(H.X(28.6),H.Y(0));c.lineTo(H.X(36),H.Y(0));c.stroke();c.setLineDash([]);c.globalAlpha=1;
