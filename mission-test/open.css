@@ -27,3 +27,5 @@ position:absolute;left:0;right:0;bottom:0;top:0;z-index:3;overflow:hidden;overfl
 @media(max-width:991px){#hero{padding-bottom:max(590px,min(100svh - 4rem,800px))!important}}
 #op #tx,#op #wd{grid-template-columns:minmax(0,1fr)}@media(max-width:379px){#op.narrow #tx .end .cta,#op.narrow .cta{padding:0 11px;font-size:15.5px}}
 #op:not(.narrow) #st{max-width:46%}#op #st p{text-wrap:balance}#op:not(.narrow) #tx p{max-width:min(27em,33vw)}@media(min-width:992px) and (max-width:1199px){#op #tx .end .cta{padding:0 16px;font-size:16px}#op #tx .end .rowb{gap:9px;flex-wrap:nowrap}}
+/* phones and tablets: one row of buttons, always at the bottom of the picture. The heading's own pair steps aside, unless scripts are off */
+#op .ask{display:none}#op.narrow .ask{display:inline-flex}#op.narrow #st .rowb{flex-wrap:nowrap}@media(max-width:991px) and (scripting:enabled){#hero .hero-journey_cta{display:none}}

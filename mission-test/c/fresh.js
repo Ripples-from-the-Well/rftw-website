@@ -1,0 +1,2 @@
+/* 13 A with the photos Gabriel asked to see together on 28 December: Church A flipped, Self-sufficiency G, Disciples C with the book over the next sheet. Children stays. */
+window.V={ghost:true,ring:false,men:[{src:'man-1b.webp',s:1.1,x:0,f:.36,g:5.2,e:3.3,c:[.6,.95]},null,{src:'man-3b.webp',s:1.02,x:.015,f:.52,g:5,e:3.9,c:[-.58,1.7]},{src:'man-4b.webp',s:1.06,x:-.04,f:.52,g:5.4,e:4.3,c:[.4,.4],b:.62,m:.62,l:[.6,3.2,.4]}]};{const s=document.createElement('script');s.src=document.currentScript.src.replace(/[^/]*$/,'big.js');document.body.append(s)}

@@ -41,8 +41,8 @@ const paint=()=>{const d=Math.min(2,devicePixelRatio||1),M=H.M,W=H.w,h=H.h;for(c
  c=ov.getContext('2d');c.scale(d,d);c.globalAlpha=.4;c.strokeStyle=MIST;c.lineWidth=1.4;c.lineCap='round';c.setLineDash([2,6]);c.beginPath();c.moveTo(H.X(28.6),H.Y(0));c.lineTo(H.X(36),H.Y(0));c.stroke();c.setLineDash([]);c.globalAlpha=1;
  if(H.narrow)fade(c,0,-6,0,50,[0,0,W,50]);else{fade(c,W*.475,0,W*.6,0,[0,0,W*.6,h]);fade(c,0,0,0,110,[0,0,W,110])}fade(c,0,h-130,0,h-250,[0,h-250,W,250]);
  const say=(t,lo,la,it,al,dx=0,dy=0)=>{c.font=it?'700 20px Asul,serif':'600 17px Figtree,sans-serif';c.textAlign=al;c.textBaseline='middle';c.shadowColor=INK;c.shadowBlur=9;c.fillStyle=MIST;for(let i=0;i<2;i++)c.fillText(t,H.X(lo)+dx,H.Y(la)+dy);c.shadowBlur=0};
- for(const q of[[33.2,.44],[32.58,.32]]){c.beginPath();c.arc(H.X(q[0]),H.Y(q[1]),5,0,7);c.fillStyle=SUN;c.fill();c.lineWidth=2;c.strokeStyle=MIST;c.stroke()}
- say('Jinja',33.2,.44,0,'left',20);say('Kampala',32.58,.32,0,'right',-16);say('Lake Victoria',32.95,-.62,1,'center');say('The equator',30.6,0,1,'center',0,H.L.k<78?20:-18)};
+ for(const q of[[33.2,.44]]){c.beginPath();c.arc(H.X(q[0]),H.Y(q[1]),5,0,7);c.fillStyle=SUN;c.fill();c.lineWidth=2;c.strokeStyle=MIST;c.stroke()}
+ say('Jinja',33.2,.44,0,'left',20);say('Lake Victoria',32.95,-.62,1,'center');say('The equator',30.6,0,1,'center',0,H.L.k<78?20:-18)};
 const marks=()=>{const all=op.querySelectorAll('[data-on]');all.forEach(e=>{const on=e.dataset.on.split(' ').includes(String(H.i));e.classList.toggle('on',on);e.inert=!on});op.querySelectorAll('[data-go]').forEach(e=>{+e.dataset.go===H.i&&!e.classList.contains('cta')?e.setAttribute('aria-current','step'):e.removeAttribute('aria-current')});
  st.inert=H.i>0;hero.classList.toggle('opened',H.i>0);if(!H.narrow)copy.inert=H.i>0;op.dataset.step=H.i;
  stage.querySelectorAll('[data-prev]').forEach(b=>{b.style.display=H.i>0&&!(H.i===D.steps-1&&D.noback)?'':'none'});
@@ -81,7 +81,7 @@ const enter=()=>{if(landed&&built){op.classList.add('in');hero.classList.add('re
 H.rest=()=>new Promise(r=>setTimeout(r,16));
 H.land=()=>{if(landed)return;landed=true;enter()};H.lift=()=>{landed=false;op.classList.remove('in')};
 window.O=async d=>{D=d;D.steps=d.steps||6;D.labels=d.labels||['See our mission','Next','Next','Next','All together',''];const s=document.createElement('style');s.textContent=d.css||'';document.head.append(s);
- st.innerHTML=`<p>${d.hint||'Our mission starts here.'}</p>${H.next(D.labels[0])}`;op.append(live);
+ /* ask: on phones the heading has no buttons of its own (open.css), so the first screen offers this one next to the way in */st.innerHTML=`<p>${d.hint||'Our mission starts here.'}</p><div class="rowb">${H.next(D.labels[0])}${d.ask?H.cta(...d.ask,'b ask'):''}</div>`;op.append(live);
  await Promise.race([document.fonts.ready.then(()=>Promise.all(['700 40px Asul','400 17px Figtree','600 17px Figtree'].map(f=>document.fonts.load(f)))),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});
  H.map=await H.img('map.webp').catch(()=>null);measure();paint();
  try{await d.build(H)}catch(e){console.error(e);op.classList.add('failed');stage.innerHTML=H.words();D={steps:D.steps,labels:D.labels}}
