@@ -89,7 +89,7 @@ col=vec4(k>2.5?vec3(.93,.97,.98):k>.5?vec3(.50,.76,.83):vec3(.22,.50,.58),(k>2.5
     const ink = own * (1 - smooth(2, 3.2, a) * (map ? 1 : .2)); if (ink > .01) { ctx.strokeStyle = '#8CC6D3'; ctx.lineJoin = 'round'; for (const big of [false, true]) { ctx.globalAlpha = ink * (big ? .95 : .62); ctx.lineWidth = big ? 1.5 : .9; ctx.beginPath(); for (const [b, p] of contours) if (b === big) p.forEach((q, i) => i ? ctx.lineTo(X(q[0]), Y(q[1])) : ctx.moveTo(X(q[0]), Y(q[1]))); ctx.stroke(); } }
     if (a > 0) { const eq = own * (cur === 3 ? .95 : .4); ctx.globalAlpha = eq * smooth(1.2, 2, a); ctx.strokeStyle = MIST; ctx.lineWidth = 1.4; ctx.lineCap = 'round'; ctx.setLineDash([2, 6]); ctx.beginPath(); ctx.moveTo(X(28.6), Y(0)); ctx.lineTo(X(36), Y(0)); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
       const v = smooth(.1, .5, a), e = ctx.globalAlpha; if (v) { ctx.globalAlpha = v; if (narrow) { fade(0, L.top - 6, 0, L.top + 50, [0, 0, W, L.top + 50]); } else { fade(W * .475, 0, W * .6, 0, [0, 0, W * .6, H]); fade(0, 0, 0, 110, [0, 0, W, 110]); } ctx.globalAlpha = smooth(.8, 1.8, a); const b = 130; fade(0, H - b, 0, H - b - 120, [0, H - b - 120, W, b + 120]); ctx.globalAlpha = e; }
-      if (cur < 0 || cur === 1) spot(X(32.58), Y(.32), cur === 1 ? 7 : 5, smooth(1.5, 2.2, a)); }
+      }
     route(f, smooth(0, .4, t) * (1 - smooth(0, .5, a)));
     if (a > 0 && cur < 1) { const j = a < 1.75 ? place(B) : [X(JINJA[0]), Y(JINJA[1])]; spot(j[0], j[1], cur === 0 ? 7 : 5, 1); }
     if (a > 3.3 && (map || lost) && window.H) window.H.land(); /* the opening takes over from here: open.js draws the same map in the same place */
