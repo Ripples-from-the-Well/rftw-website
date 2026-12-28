@@ -85,7 +85,7 @@ frame(t,dt,H){if(this.rows&&!H.rm&&H.i>0&&H.i<5)this.put(H.i-1,(t*(H.narrow?11:1
  if(one>.001&&on>.001){paper(all,col,on*Math.min(1,one*1.5),lift,n?26:40)}
  /* they come up through the paper: lower down they stay inside the border, higher up they are free */
  const man=(s,u)=>{if(!sheet(s)||u<=0)return;const m=men[s-1],q=K/Z[1].k,w=m.w*q,mh=m.h*q,b=m.b*q,base=Y(F[s-1].o)-lift,x0=X(CX)+F[s-1].x*(N0-S0)*K-w/2,y0=base-mh+(1-u)*mh*1.02,cw=Y(F[s-1].c[0]),ce=Y(F[s-1].c[1]);const draw=()=>f.drawImage(m.c,x0-2*b,y0-2*b,w+4*b,mh+4*b);
-  f.save();free(all,-lift,[-9,-9,cx+9,cw+9],[cx-1,-9,W,ce+9]);draw();f.beginPath();f.rect(0,Y(.0),W,h);f.clip();const g=f.createLinearGradient(0,base-mh*.14,0,base);g.addColorStop(0,'#0000');g.addColorStop(1,'rgba(10,10,12,.34)');f.globalAlpha=H.clamp(u);f.fillStyle=g;f.fillRect(0,base-mh*.14,W,mh*.3);f.restore();
+  f.save();free(all,-lift,[-9,-9,cx+9,cw+9],[cx-1,-9,W,ce+9]);/* a harp or an arm outside the border fades with its owner */f.globalAlpha=H.sm(.25,.8,u);draw();f.globalAlpha=1;f.beginPath();f.rect(0,Y(.0),W,h);f.clip();const g=f.createLinearGradient(0,base-mh*.14,0,base);g.addColorStop(0,'#0000');g.addColorStop(1,'rgba(10,10,12,.34)');f.globalAlpha=H.clamp(u);f.fillStyle=g;f.fillRect(0,base-mh*.14,W,mh*.3);f.restore();
   /* the cut edge again, over the hem */f.save();f.beginPath();f.rect(0,Y(-.55),W,h);f.clip();path(all,-lift);f.globalAlpha=on;f.lineWidth=n?1.8:2.2;f.strokeStyle='rgba(247,247,247,.85)';f.stroke();f.restore()};
  const bk=v=>{const c=.9;return v<=0?0:1+(c+1)*Math.pow(v-1,3)+c*Math.pow(v-1,2)};
  if(mv){man(a,1-H.io(H.clamp(k/.42)));man(b,Math.min(1.03,bk(H.clamp((k-.44)/.56))))}else man(b,1);
