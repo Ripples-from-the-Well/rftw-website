@@ -15,7 +15,7 @@ const home=s=>s===0,sheet=s=>s>0&&s<5;
 /* keep the part of a shape between two upright lines */
 const slice=(P,x0,x1)=>{for(const[at,dir]of[[x0,1],[x1,-1]]){const o=[];P.forEach((p,i)=>{const q=P[(i+1)%P.length],a=(p[0]-at)*dir>=0,b=(q[0]-at)*dir>=0;if(a)o.push(p);if(a!==b){const t=(at-p[0])/(q[0]-p[0]);o.push([at,p[1]+(q[1]-p[1])*t])}});P=o}return P};
 const cnv=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c};
-O({hint:'A map is flat. The people aren’t.',ask:['Sponsor a child','/sponsor'],labels:['Meet them','Next','Next','Next','Our Mission',''],dur:1.8,live:V.ring,css:`
+O({hint:'There’s more here than a map.',ask:['Sponsor a child','/sponsor'],labels:['Our mission','Next','Next','Next','Our mission',''],dur:1.8,live:V.ring,css:`
 #bk,#fr{pointer-events:none}#op #rg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}#rg text{font:700 var(--fs) Asul,serif;text-anchor:middle}#rg g.w{opacity:0;transition:opacity .35s}#rg g.w.on{opacity:1;transition:opacity .6s .75s}
 #op.narrow #tx{align-items:end}#op.narrow #wd{padding-top:0;min-height:0;gap:22px}#op.narrow.short #wd{gap:16px}#op.narrow #tx p{margin-top:10px}
 /* the buttons of the site: .button and .button.is-secondary */
