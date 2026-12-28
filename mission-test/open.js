@@ -27,8 +27,8 @@ const H=window.H={hero,op,stage,bg,ov,lerp,clamp,sm,io,out,AR,BK,BOX,BASE,i:0,p:
  cta:(l,u,c='')=>`<a class="cta ${c}" href="${u}">${l}</a>`,
  again:(l='Back to the map',c='b')=>`<button type="button" class="cta ${c}" data-go="0">${l}</button>`,
  /* the usual words block: four lines, then the whole sentence with where to go next */
- words(o={}){const t=o.t||H.T,s=o.s||H.S,c=o.cta||[['Sponsor a child','/sponsor'],['Our approach','/our-approach','b']];return`<div id="wd"><div id="tx">${s.map((x,i)=>`<div data-on="${i+1}"><h2>${x}</h2>${t[i]?`<p>${t[i]}</p>`:''}</div>`).join('')}<div data-on="5" class="end"><h2>${o.end||H.FULL}</h2>${o.ep?`<p>${o.ep}</p>`:''}<div class="rowb">${c.map(a=>H.cta(...a)).join('')}</div></div></div><div id="nv" class="rowb">${H.next()}${H.back()}</div></div>`}};
-let D,anim=null,raf=0,last=0,vis=true,built=false,landed=false;
+ words(o={}){const t=o.t||H.T,s=o.s||H.S,c=o.cta||[['Sponsor a child','/sponsor'],['Our approach','/our-approach','b']];return`<div id="wd"><div id="tx">${s.map((x,i)=>`<div data-on="${i+1}"><h2>${x}</h2>${t[i]?`<p>${t[i]}</p>`:''}</div>`).join('')}<div data-on="5" class="end"><h2>${o.end||H.FULL}</h2>${o.ep?`<p>${o.ep}</p>`:''}<div class="rowb">${c.map(a=>H.cta(...a)).join('')}${c.length?H.back():''}</div></div></div><div id="nv" class="rowb">${H.next()}${H.back()}</div></div>`}};
+let D,cut=0,anim=null,raf=0,last=0,vis=true,built=false,landed=false;
 /* same numbers as hero.js, so the picture doesn't move when this takes over */
 const measure=()=>{const W=hero.clientWidth,Hh=hero.clientHeight;H.narrow=innerWidth<992;const top=H.narrow?Math.round(copy.getBoundingClientRect().bottom-hero.getBoundingClientRect().top):0,room=Hh-top;op.style.top=top+'px';H.w=W;H.h=room;H.top=top;
  H.L=H.narrow?{x:W/2,y:(room-150)*.5,k:Math.min(W*.155,(room-160)*.165)}:{x:W*.735,y:Hh*.435,k:Math.min(Hh*.115,W*.062)};
@@ -55,7 +55,8 @@ H.go=(i,o={})=>{const max=D.steps-1;i=clamp(i,0,max);if(!built||(i===H.i&&!o.for
  /* on a phone, bring the opening up to fill the screen */
  if(prev===0&&H.narrow){const y=op.getBoundingClientRect().top;if(Math.abs(y)>30&&hero.dataset.scroll!=='no')scrollBy({top:y-(innerHeight-H.h>40?innerHeight-H.h:0),behavior:H.rm?'auto':'smooth'})}
  const set=()=>{marks();D.step&&D.step(i,prev,H);wake()};
- if(H.rm||o.instant){op.classList.add('dip');setTimeout(()=>{H.p=i;H.k=1;anim=null;set();setTimeout(()=>op.classList.remove('dip'),40)},o.instant?0:170)}
+ clearTimeout(cut);/* reduced motion: no movement, only soft cuts. Openings that live from the change itself first hold one still from the middle of it */
+ if(H.rm||o.instant){op.classList.add('dip');const show=k=>{H.p=lerp(prev,i,k);H.k=k;anim=null;set();setTimeout(()=>op.classList.remove('dip'),40)};cut=setTimeout(()=>{if(D.mid&&!o.instant){show(D.mid);cut=setTimeout(()=>{op.classList.add('dip');cut=setTimeout(()=>show(1),170)},950)}else show(1)},o.instant?0:170)}
  else{H.k=0;anim={a:H.p,b:i,t:0,d:(typeof D.dur==='function'?D.dur(prev,i):D.dur||1.1)};set()}
  if(f&&op.contains(f))setTimeout(()=>{if(document.activeElement===document.body||!document.activeElement){const b=[...op.querySelectorAll('[data-next],.cta')].find(e=>e.offsetParent&&!e.closest('[inert]'));b&&b.focus({preventScroll:true})}},H.rm?260:60);
  tell();parent!==window&&parent.postMessage({step:i,of:D.steps},'*')};
